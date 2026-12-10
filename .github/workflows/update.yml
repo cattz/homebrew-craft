@@ -1,0 +1,37 @@
+name: Update casks
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-casks
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regenerate casks from the latest stable releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/update.py
+
+      - name: Commit changed casks
+        run: |
+          git add Casks
+          if git diff --cached --quiet; then
+            echo "No cask changed."
+            exit 0
+          fi
+          changed=$(git diff --cached --name-only | sed 's|Casks/||; s|\.rb$||' | paste -sd, -)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update ${changed}"
+          git push

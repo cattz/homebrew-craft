@@ -1,0 +1,22 @@
+name: Check casks
+
+on:
+  push:
+    paths: ["Casks/**", "scripts/**", ".github/workflows/check.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  style:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tap this checkout
+        run: |
+          tap="$(brew --repository)/Library/Taps/${GITHUB_REPOSITORY_OWNER}/homebrew-craft"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+
+      - name: brew style
+        run: brew style --cask "${GITHUB_REPOSITORY_OWNER}/craft"
