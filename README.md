@@ -9,11 +9,13 @@ The binaries are universal (Apple silicon and Intel), signed and notarized by st
 
 ```sh
 brew tap cattz/craft
+brew trust cattz/craft                  # Homebrew 7 loads third-party casks only from trusted taps
 brew install --cask photocraft-cli      # or any cask below
 photocraft-cli --help
 ```
 
-`brew upgrade` picks up new versions once the tap has them.
+`brew upgrade` picks up new versions once the tap has them. To trust only the casks you
+use instead of the whole tap: `brew trust --cask cattz/craft/photocraft-cli`.
 
 | Cask | Binary | App |
 |---|---|---|
